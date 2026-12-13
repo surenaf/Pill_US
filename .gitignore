@@ -1,0 +1,15 @@
+
+# STM32CubeIDE generated build files
+Debug/
+Release/
+Drivers/
+.settings/
+.metadata/
+
+# IDE temporary files
+*.launch
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
