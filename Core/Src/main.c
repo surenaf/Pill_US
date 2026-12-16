@@ -130,7 +130,7 @@ int main(void)
   HAL_Delay(500);
   Lcd("Ready", 10, 30, 1);
 
-//  Stp_init();
+  Step_init();
   if (!HAL_GPIO_ReadPin (K1_GPIO_Port, K1_Pin)){
 		pos[0].z1= z1_0;
 		pos[0].z2= z2_0;
@@ -155,13 +155,13 @@ int main(void)
 
 	  Vibr(15); HAL_Delay(1000); Vibr(0);
 	  Vibr(-15);HAL_Delay(1000); Vibr(0);
-	  Tray(15);delay5;Tray(0);
-	  Tray(-15);delay5;Tray(0);
+//	  Tray(15);delay5;Tray(0);
+//	  Tray(-15);delay5;Tray(0);
   	  }
   	Flag.pos=0;
-  	GoBox(0);
+//  	GoBox(0);
   	delay;
-  	GoBox(18);
+//  	GoBox(18);
   	Step_off(0);
 //  	delay;
 //  	Flag.pos=1;
@@ -223,17 +223,22 @@ int main(void)
 			  ReturnMsg("SUCCESS\r\n");
 		  }
 
-		  else if (!strncmp((char*)task,"PUMP_ON()",9)) {
-			  uint8_t i=0;
-			  Vac(1);
-			  while (i++< 10){
-				  PillTrap(PT);
-				  delay;
-			  }
-			  Vac(0);
+		  else if (!strncmp((char*)task,"VIBR(",5)) {
+			  Vibr(atoi((char*)task+5));
 			  ReturnMsg("SUCCESS\r\n");
 		  }
 
+		  else if (!strncmp((char*)task,"VAC(",4)) {
+			  Vac(atoi((char*)task+4));
+				  ReturnMsg("SUCCESS\r\n");
+			  }
+
+		  else if (!strncmp((char*)task,"TRAY(",5)) {
+			  Tray(atoi((char*)task+5));
+			  delay5;
+			  Tray(0);
+				  ReturnMsg("SUCCESS\r\n");
+			  }
 
 		  else if (!strncmp((char*)task,"G(",2)) {
 				int a,b;
@@ -245,7 +250,6 @@ int main(void)
 					//	if (a<0) a+=100; else a-=100;
 						bf=(float)b * p_deg / 2.5;
 						GoPos(af,bf);
-						wait;
 						Step_off(0);
 						ReturnMsg("SUCCESS\r\n");
 				}
@@ -255,9 +259,13 @@ int main(void)
 		  else if (!strncmp((char*)task,"Z1(",3)) {
 				int a,b;
 				if (sscanf((char*)task, "Z1(%d,%d)", &a, &b) == 2){
-						sprintf((char*)str,"s=%d,d=%d" , a,b);
-						Lcd(str,10,20,1);
-						GoZ1(a,(bool)b);
+						StpMtr_Move(Z1_Motor,b,spd2,a,1,1);
+						while (stepper[0].run){
+							sprintf((char*)str,"sg=%d", tmc_get_sg(0));
+							Lcd(str,10,20,1);
+							delay;}
+
+						Step_off(Z1_Motor);
 						ReturnMsg("SUCCESS\r\n");
 				}
 
@@ -872,14 +880,14 @@ void ReturnMsg(char* str){
 
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin){
 static uint8_t x0=0,x1=0;
-  if(GPIO_Pin == DIAG1_Pin)
+  if(GPIO_Pin == DIAG2_Pin)
 	  if(stepper[1].run && (++x1 > 2) && (stepper[1].stepx > 200)  && stepper[1].stop){
 	  stepper[1].run = 0;
 	  x1=0;
 //	  sprintf((char*)str,"stps=%lu", stepper[1].stepx/2);
 //	  Lcd(str,1,30,1);
   }
-  if(GPIO_Pin == DIAG2_Pin)
+  if(GPIO_Pin == DIAG1_Pin)
 	  if(stepper[0].run && (++x0 > 2) && (stepper[0].stepx > 200) && stepper[0].stop){
 	  stepper[0].run = 0;
 	  x0 = 0;

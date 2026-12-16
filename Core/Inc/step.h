@@ -1,19 +1,19 @@
-#define STEP1			4
-#define STEP2			2
-#define	STEP3			8
-#define STEP4			16
+#define STEP1			2
+#define STEP2			10
+#define	STEP3			11
+#define STEP4			12
 
-#define Z1_Motor		4
-#define PHI_Motor		2
-#define	TETA_Motor		8
-#define Z2_Motor		16
+#define Z1_Motor		2
+#define PHI_Motor		10
+#define	TETA_Motor		11
+#define Z2_Motor		12
 
-#define spd1		800
-#define spd2		400
-#define spd3		900
-#define spd4		50
-#define spd5		700
-#define spdx		1000 //1600
+#define spd1		2800
+#define spd2		2400
+#define spd3		2900
+#define spd4		2550
+#define spd5		2700
+#define spdx		3000 //1600
 
 #define z1_0			6000
 #define z1_1			12100
@@ -51,7 +51,7 @@ typedef struct
     float phi;
 } Position_t;
 
-void Stp_init();
+void Step_init();
 void StpMtr_Move(uint8_t, bool, uint16_t, float,uint8_t,bool);
 void Stepper_Toggle(uint8_t);
 void Step_off(uint8_t);
@@ -65,3 +65,7 @@ void GoZ2(int ,bool);
 void HomePos();
 //void Z1Home();
 void Z2Home();
+uint16_t tmc_get_sg(uint8_t);
+int tmc_init_all();
+
+
